@@ -1,0 +1,51 @@
+{
+  "projectType": "frontend",
+  "projectName": "Richard Muia | QA Portfolio",
+  "projectDescription": "Professional portfolio of Richard Muia, a Senior QA Engineer based in Nairobi, Kenya, showcasing expertise in test automation, fintech quality assurance, and software testing leadership.",
+  "theme": "willow",
+  "primaryColor": "#ff3258",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "groups": [
+      {
+        "group": "Overview",
+        "pages": ["introduction", "about"]
+      },
+      {
+        "group": "Experience",
+        "pages": ["experience/work", "experience/companies"]
+      },
+      {
+        "group": "Skills & Expertise",
+        "pages": ["skills/testing-tools", "skills/automation-frameworks", "skills/qa-proficiency"]
+      },
+      {
+        "group": "QA Insights",
+        "pages": ["insights/challenges", "insights/best-practices"]
+      },
+      {
+        "group": "Contact",
+        "pages": ["contact"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "5+ years of QA engineering experience in fintech",
+    "Test automation expertise with Cypress, Playwright, and Selenium",
+    "Performance testing with k6 and security testing with Burp Suite",
+    "Leadership roles spanning Test Lead, QA Engineer, and Software Test Manager",
+    "Experience with cross-border payment systems and POS solutions",
+    "CI/CD pipeline integration using GitHub Actions and Jenkins",
+    "BDD methodology and Agile practices",
+    "ISTQB certified professional"
+  ],
+  "publicApiSurface": [
+    "Contact via email: nrichardmuia@gmail.com",
+    "LinkedIn: linkedin.com/in/richard-muia-729b755a",
+    "GitHub: github.com/rmuia09",
+    "Odoo portfolio: nrichardmuia.odoo.com",
+    "Twitter/X: x.com/nrmuia",
+    "CodePen: codepen.io/Richard-Muia"
+  ]
+}

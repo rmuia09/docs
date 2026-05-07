@@ -1,0 +1,88 @@
+---
+title: "Testing Tools Used Across Richard Muia QA Practice"
+description: "Every tool in Richard Muia's QA toolkit — Cypress, Playwright, Selenium, k6, Postman, Jira, TestRail, GitHub Actions, BrowserStack, and more."
+---
+
+Richard's toolchain covers every layer of the testing pyramid. Each tool is chosen deliberately for what it solves best — whether that's fast end-to-end feedback in a CI pipeline, load simulation at scale, or giving non-technical stakeholders a way to participate in quality processes.
+
+## Automated testing
+
+<CardGroup cols={3}>
+  <Card title="Cypress" icon="c">
+    Richard's primary tool for end-to-end browser automation. Used with `data-cy` attributes and explicit waits to write stable, deterministic tests that integrate cleanly into CI pipelines.
+  </Card>
+  <Card title="Playwright" icon="browser">
+    Used for cross-browser end-to-end testing across Chromium, Firefox, and WebKit from a single test suite. Particularly effective for scenarios requiring headless execution.
+  </Card>
+  <Card title="Selenium" icon="code">
+    Richard's foundational automation tool with expert-level proficiency. Applied in projects requiring broad browser coverage and advanced framework architecture, including Page Object Model implementations.
+  </Card>
+</CardGroup>
+
+## Non-functional testing
+
+<CardGroup cols={2}>
+  <Card title="k6" icon="gauge">
+    Used for performance and load testing. Richard writes k6 scripts in JavaScript to simulate concurrent users, measure response times, and identify throughput bottlenecks before production releases.
+  </Card>
+  <Card title="Burp Suite" icon="shield">
+    Applied for security testing. Richard uses Burp Suite to intercept and inspect HTTP traffic, identify common vulnerabilities, and support basic security validation as part of a broader test strategy.
+  </Card>
+</CardGroup>
+
+## API testing
+
+<CardGroup cols={1}>
+  <Card title="Postman" icon="send">
+    Richard uses Postman for REST and SOAP API validation — authoring collections, setting up environment variables, writing test scripts, and running collections in Newman for CI integration. Strong proficiency across both manual exploration and automated API test execution.
+  </Card>
+</CardGroup>
+
+## Defect and test management
+
+<CardGroup cols={2}>
+  <Card title="Jira" icon="circle-dot">
+    Used for defect logging, sprint tracking, and linking test failures to engineering tickets. Richard applies Jira across Agile delivery cycles to maintain traceability between bugs, test cases, and releases.
+  </Card>
+  <Card title="TestRail" icon="clipboard-list">
+    Richard uses TestRail for structured test case management — organising test suites, tracking execution results, and generating reports for stakeholder visibility into test coverage and pass rates.
+  </Card>
+</CardGroup>
+
+## Version control
+
+<CardGroup cols={1}>
+  <Card title="Git" icon="git-branch">
+    Richard uses Git for source control on all test automation projects — managing branches, reviewing diffs, resolving merge conflicts, and maintaining a clean commit history alongside application code.
+  </Card>
+</CardGroup>
+
+## CI/CD integration
+
+<CardGroup cols={2}>
+  <Card title="GitHub Actions" icon="github">
+    Richard configures GitHub Actions workflows to trigger automated test suites on pull requests and merges, providing immediate feedback loops that catch regressions before they reach staging or production.
+  </Card>
+  <Card title="Jenkins" icon="server">
+    Used in enterprise environments for orchestrating test pipelines with more complex dependency chains, parameterised builds, and integration with on-premise infrastructure.
+  </Card>
+</CardGroup>
+
+## Mobile and cross-platform testing
+
+<CardGroup cols={2}>
+  <Card title="Firebase Test Lab" icon="smartphone">
+    Used for running automated tests against a wide range of real and virtual Android devices hosted in Google's infrastructure, reducing the risk of device-specific failures reaching end users.
+  </Card>
+  <Card title="BrowserStack" icon="globe">
+    Richard uses BrowserStack to validate application behaviour across browsers and real mobile devices. Particularly valuable for narrowing test scope to the most-used device/browser combinations based on usage data.
+  </Card>
+</CardGroup>
+
+## No-code and BDD tooling
+
+<CardGroup cols={1}>
+  <Card title="Katalon Studio" icon="play">
+    A record-and-playback tool Richard has used to enable non-technical stakeholders — including product managers — to author and execute test cases without writing code. Supports BDD-style test definitions and integrates with CI pipelines for broader team participation in QA.
+  </Card>
+</CardGroup>

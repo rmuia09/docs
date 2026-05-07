@@ -1,0 +1,107 @@
+---
+title: "Framework design best practices for every team member"
+description: "Richard's principles for building test frameworks that work for everyone — from senior engineers to product managers running their own UAT sessions."
+---
+
+A test automation framework is only as valuable as the number of people who can use it. Over the course of building frameworks at AZA Finance, Tracom Services, and Pergamon Group, I learned that the best technical solution is not the one with the most sophisticated architecture — it is the one that the whole team can confidently operate, maintain, and extend. These are the principles I apply when designing for inclusivity across different skill levels.
+
+<Tabs>
+  <Tab title="Technical teams">
+    <Steps>
+      <Step title="Adopt Behaviour Driven Development as a shared language">
+        BDD is not just a testing methodology — it is a collaboration protocol. Writing acceptance criteria in Given/When/Then format creates a single source of truth that product, development, and QA teams all work from. Every stakeholder can read a BDD scenario and verify that it describes the right behaviour, without needing to understand the underlying test implementation.
+
+        In practice, I have seen quality metrics improve measurably when BDD is adopted consistently. Defects caught during the acceptance criteria writing phase — before a single line of code is written — are the cheapest defects you will ever fix.
+
+        <Tip>
+          BDD works best when product managers write the first draft of the Given/When/Then scenarios. QA engineers then refine them for testability and developers implement against them. This order of operations surfaces misunderstandings early.
+        </Tip>
+      </Step>
+
+      <Step title="Standardise practices and enforce them through structure">
+        Consistency in a test suite is not a stylistic preference — it is a maintenance strategy. Standardised naming conventions, a modular test structure, and reusable components mean that any engineer can pick up a test file and immediately understand what it does and where it belongs.
+
+        Practices I enforce in every framework I build:
+
+        - **Naming conventions**: test files, describe blocks, and `it` blocks follow a predictable pattern that reflects the feature being tested.
+        - **Modular structure**: page objects, API clients, and data factories are kept separate from test logic, so changes to the application surface don't require rewriting tests.
+        - **Reusable components**: common setup, teardown, and assertion logic is extracted into shared utilities rather than duplicated across files.
+
+        <Tip>
+          A linter or code review checklist enforces these standards more reliably than documentation alone. Automate the things you want to be consistent.
+        </Tip>
+      </Step>
+
+      <Step title="Invest in error handling and observability">
+        When a test fails in CI at 2am, the failure message is all you have. Descriptive error messages, structured logging, and clear troubleshooting guides mean the engineer on call can diagnose and fix the problem without needing to reproduce it locally.
+
+        Specifically:
+
+        - Write assertions that say what went wrong, not just that something failed. `Expected payment status to be 'completed', got 'pending'` is far more useful than `AssertionError`.
+        - Add logging at key execution points so that the test run produces a traceable audit trail.
+        - Maintain a troubleshooting guide alongside the framework documentation that covers the most common failure modes and their fixes.
+
+        <Tip>
+          Treat your test framework's error output as a product. The people reading it at their most stressed moments deserve clarity.
+        </Tip>
+      </Step>
+
+      <Step title="Choose well-documented tools with active support communities">
+        Framework longevity depends on the tools it is built on. When evaluating tooling options, I weight community health and documentation quality heavily alongside technical capability. A tool with excellent documentation reduces onboarding time for new engineers and provides answers to edge cases without requiring escalation to senior team members.
+
+        My experience championing Cypress, Playwright, and BrowserStack within engineering organisations has been aided enormously by the quality of their official documentation and the responsiveness of their communities. When engineers can find answers themselves, adoption accelerates and the "this is too hard" objection disappears.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Non-technical stakeholders">
+    <Steps>
+      <Step title="Provide a no-code interface for test execution">
+        Not every person who needs to run tests is a developer. Product managers, business analysts, and client-facing teams often need to validate user flows — particularly during user acceptance testing — without writing or modifying code.
+
+        The most effective approach I have used is adopting a record-and-playback tool such as Katalon Studio for these audiences. The workflow is simple: a stakeholder navigates through the application as a real user would, the tool records the actions, and the resulting test can be replayed at any time. No scripting required.
+
+        I have seen product managers use this approach to run their own UAT sessions independently, freeing QA engineers to focus on more complex automation work and giving non-technical stakeholders genuine ownership over acceptance testing.
+
+        <Tip>
+          Record-and-playback is a starting point, not a complete strategy. Pair it with light training on how to update recorded steps when the UI changes, so tests don't become a maintenance burden.
+        </Tip>
+      </Step>
+
+      <Step title="Write test cases in natural language using BDD and Gherkin">
+        For stakeholders who want to define test scenarios rather than execute them, Gherkin — the natural language format used by Cucumber and similar BDD frameworks — is the right interface. Scenarios written in Given/When/Then read like plain English and can be contributed to by anyone who understands the feature being tested.
+
+        Beyond Gherkin, there are additional options for non-technical test input:
+
+        - **Excel-based test data input**: stakeholders define test cases and data sets in a spreadsheet; the framework reads from it at runtime. This works particularly well for data-driven scenarios with many combinations.
+        - **Visual test builders**: low-code interfaces that allow test flows to be constructed through drag-and-drop or form inputs, without exposing the underlying code.
+
+        <Tip>
+          When non-technical stakeholders write Gherkin scenarios, QA engineers should review them for testability before they reach the implementation stage. The goal is shared authorship, not unreviewed contributions.
+        </Tip>
+      </Step>
+
+      <Step title="Surface results through dashboards and visualisations">
+        A test result buried in a CI log is invisible to most of the organisation. A dashboard that shows pass rates, failure trends, and coverage summaries in plain language is accessible to everyone — and turns testing from an invisible background process into a visible quality signal.
+
+        The UI layer I build for non-technical users typically includes:
+
+        - **A test execution dashboard** showing current status across the suite, with filters by feature area or release.
+        - **Report visualisation** that presents results as trend charts, not raw log output.
+        - **Simple configuration options** that allow stakeholders to trigger specific test runs — a smoke suite before a release, for instance — without opening a terminal.
+
+        <Tip>
+          Visibility creates accountability. When product and leadership teams can see test results alongside deployment activity, quality becomes a shared concern rather than a QA department metric.
+        </Tip>
+      </Step>
+
+      <Step title="Prioritise documentation that demystifies technical concepts">
+        Onboarding non-technical users to a testing tool requires documentation that meets them where they are. Step-by-step setup guides, video walkthroughs, and worked examples are significantly more effective than API references for this audience.
+
+        My experience has been that tools with excellent onboarding documentation — and an active community forum where questions get answered quickly — see far higher uptake among non-technical stakeholders. When the path from "I've never done this" to "I ran my first test" is short and clearly signposted, adoption follows naturally.
+
+        This also has a secondary benefit: it demystifies software testing for people who assumed it was exclusively a developer concern, which builds cross-functional appreciation for QA as a discipline.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

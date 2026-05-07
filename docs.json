@@ -1,0 +1,38 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "Richard Muia | QA Portfolio",
+  "theme": "willow",
+  "colors": {
+    "primary": "#ff3258"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/rmuia09"
+    }
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Overview",
+        "pages": ["introduction", "about"]
+      },
+      {
+        "group": "Experience",
+        "pages": ["experience/work", "experience/companies"]
+      },
+      {
+        "group": "Skills & Expertise",
+        "pages": ["skills/testing-tools", "skills/automation-frameworks", "skills/qa-proficiency"]
+      },
+      {
+        "group": "QA Insights",
+        "pages": ["insights/challenges", "insights/best-practices"]
+      },
+      {
+        "group": "Contact",
+        "pages": ["contact"]
+      }
+    ]
+  }
+}

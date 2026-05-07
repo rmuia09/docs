@@ -1,0 +1,96 @@
+---
+title: "Top test automation challenges I've faced and overcome"
+description: "Richard Muia on the real challenges of test automation — stakeholder buy-in, flaky tests, cross-platform coverage, and keeping test data consistent."
+---
+
+Test automation is rarely a straightforward engineering exercise. Over five years of building and scaling QA practices in fintech — at companies like AZA Finance, Tracom Services, and Pergamon Group — I have run into challenges that no tutorial fully prepares you for. What follows are the real obstacles I have faced, how I resolved them, and the lessons that shaped my approach to quality engineering.
+
+<AccordionGroup>
+  <Accordion title="Stakeholder buy-in: convincing teams to automate">
+    **The challenge**
+
+    Early in a framework adoption cycle at a fintech company, the engineering team was not convinced that investing in an automation suite — and wiring it into the CI/CD pipeline — was worth the effort. The concern was understandable: automation has an upfront cost in time and architecture decisions, and the benefits are not always visible until the suite matures.
+
+    **What I did**
+
+    I approached this as a communication and research problem, not just an engineering one. I researched the available tooling options, evaluated them against the team's stack and skill set, and then presented the shortlisted option in a formal engineering architecture session. The presentation focused on concrete benefits: testing early and often, faster feedback loops, and reduced time to market. I framed automation not as a QA luxury but as a shared engineering discipline that would reduce rework and increase release confidence.
+
+    **The outcome**
+
+    The team adopted the automation suite, and it was integrated into the CI/CD pipeline. Once the first few pipelines ran and caught regressions that would have slipped through manual testing, scepticism turned into advocacy.
+
+    **Lesson learned**
+
+    Stakeholder buy-in for automation is won through preparation and empathy. Understand the team's concerns, speak their language, and ground your case in outcomes that matter to them — speed, reliability, and reduced firefighting.
+  </Accordion>
+
+  <Accordion title="Flaky tests: taming asynchronous instability in Cypress">
+    **The challenge**
+
+    One of the most disruptive problems I encountered was widespread test flakiness in a Cypress suite caused by asynchronous DOM operations. Tests would pass locally and fail unpredictably in CI, creating noise in the pipeline and eroding the team's confidence in the test results. At its worst, flaky tests were blocking timely feature releases and affecting product quality.
+
+    **What I did**
+
+    I diagnosed the root causes and applied a set of targeted fixes:
+
+    - **Replaced fragile selectors with `data-cy` attributes.** Tests that relied on CSS classes or positional selectors were brittle — any UI refactor would break them. Switching to purpose-built `data-cy` attributes decoupled the tests from implementation details.
+    - **Leveraged Cypress's built-in retry mechanism.** Cypress retries assertions automatically when they fail, which absorbs a significant class of timing-related flakiness without requiring artificial delays.
+    - **Shifted from implicit to explicit waits.** Rather than waiting a fixed number of milliseconds and hoping the DOM had caught up, I rewrote waits to pause execution until a specific condition was met. Explicit waits are more precise, more readable, and far less likely to cause intermittent failures.
+
+    **The outcome**
+
+    Flakiness dropped significantly. The pipeline became reliable enough that a failing test was treated as a genuine signal rather than noise — which is exactly how it should work.
+
+    **Lesson learned**
+
+    Flaky tests are a symptom of poor decoupling between test logic and application timing. Addressing them requires discipline around selectors and waits, not just tuning retry counts. A flaky test that is tolerated becomes a test that is eventually ignored.
+  </Accordion>
+
+  <Accordion title="Cross-platform testing: covering devices and browsers without guessing">
+    **The challenge**
+
+    Fintech products serve customers across a wide range of devices and browsers. Verifying consistent behaviour across all of them manually is not feasible at any meaningful release cadence, and the business risk of getting it wrong is high — a broken payment flow on a popular mobile browser can translate directly into lost revenue and customer churn.
+
+    **What I did**
+
+    I moved the team toward automated cross-platform testing using Firebase Test Lab and BrowserStack. These tools allowed us to run the existing test suite against a matrix of real devices and browser versions without manual intervention. I also applied a data-driven prioritisation approach: rather than testing every possible combination (which is combinatorially impossible), I used analytics data to identify the devices and browsers that accounted for the majority of our user traffic and focused coverage there first.
+
+    **The outcome**
+
+    Coverage improved substantially while test execution time remained manageable. The data-driven prioritisation made it easier to defend coverage decisions to product stakeholders and to expand the matrix incrementally as the suite matured.
+
+    **Lesson learned**
+
+    Cross-platform testing is a resource allocation problem as much as a technical one. Automated tools remove the manual burden, but data is what tells you where to focus. Covering the right 20% of combinations often catches 80% of real-world issues.
+  </Accordion>
+
+  <Accordion title="Test data management: keeping data consistent across environments">
+    **The challenge**
+
+    Dynamic test data is one of the quieter but more persistent challenges in automation. Tests that depend on data that changes between environments — or that leave side effects which interfere with subsequent runs — are fragile and hard to debug. Maintaining data consistency across development, staging, and CI environments is especially difficult in fintech, where data shapes are complex and seed states matter.
+
+    **What I did**
+
+    I worked toward self-sufficient test data generation — each test or test suite responsible for creating the data it needs and cleaning up after itself. This meant abstracting data setup into reusable factory functions and ensuring that tests did not rely on pre-existing records that might not exist or might have changed.
+
+    **Lesson learned**
+
+    Tests that own their data are tests that can be trusted in isolation. The investment in data management infrastructure pays off every time a flaky environment failure turns out not to be a test problem at all.
+  </Accordion>
+
+  <Accordion title="Framework architecture: balancing flexibility with maintainability">
+    **The challenge**
+
+    Choosing a framework architecture is a decision that compounds over time. A design that is too rigid cannot adapt as the product grows; one that is too flexible becomes inconsistent and difficult for less experienced team members to navigate. The challenge is compounded when the framework needs to serve engineers at different skill levels.
+
+    **What I did**
+
+    I invested in clear documentation from the start — step-by-step setup guides, code examples, and troubleshooting references. I standardised naming conventions and modular test structure so that the framework had a consistent shape regardless of who wrote a given test. I also prioritised descriptive error messages and logging so that when something failed, the failure told you something useful.
+
+    For less experienced team members, these practices lowered the barrier to contribution. For senior engineers, the consistent structure meant code review and refactoring were faster.
+
+    **Lesson learned**
+
+    A well-documented, consistently structured framework scales with the team. Architectural decisions made early — design patterns, module boundaries, naming conventions — have an outsized influence on how maintainable the suite is two years later.
+  </Accordion>
+</AccordionGroup>

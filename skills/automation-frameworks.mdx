@@ -1,0 +1,175 @@
+---
+title: "How Richard Muia Designs Test Automation Frameworks"
+description: "Richard's step-by-step approach to building test automation frameworks — design patterns, CI/CD integration, BDD adoption, and cross-platform coverage."
+---
+
+Building a test automation framework is an architectural decision as much as a technical one. Richard's approach prioritises long-term maintainability over short-term convenience — choosing patterns that scale with the team, integrate naturally into delivery pipelines, and remain accessible to engineers at every experience level.
+
+## Framework build process
+
+<Steps>
+  <Step title="Assess the landscape">
+    Before writing a single test, Richard evaluates the application under test, the team's existing tooling, and the CI/CD environment. This includes identifying the technology stack, understanding how deployments work, and agreeing with stakeholders on the scope of automation coverage. Getting stakeholder buy-in early — by presenting tooling options in an engineering architecture session — is a step Richard has found essential to long-term adoption.
+  </Step>
+  <Step title="Choose a design pattern">
+    Richard defaults to the **Page Object Model (POM)** for UI automation. POM separates page structure from test logic, making tests readable and reducing duplication when the UI changes. For API-heavy projects, a service layer abstraction follows the same principle. The guiding question is always: how much complexity is justified by the team's size and the project's lifetime?
+  </Step>
+  <Step title="Define test data strategy">
+    Test data is handled explicitly, not left to chance. Richard favours self-sufficient test data generation — where each test creates the data it needs and cleans up after itself — over shared fixture files that cause interdependencies. For data-driven scenarios, Excel or JSON datasets feed parameterised test runs, decoupling test logic from test inputs.
+  </Step>
+  <Step title="Build the core framework">
+    With the pattern and data strategy in place, Richard builds the framework scaffold: a base configuration, shared utilities, helper methods for common interactions, and a consistent directory structure. Naming conventions are established early and enforced through code review. Modular, reusable components keep the test suite from growing into unmaintainable spaghetti.
+  </Step>
+  <Step title="Integrate with CI/CD">
+    Tests that don't run automatically aren't tests — they're documentation. Richard wires the test suite into GitHub Actions or Jenkins as a required step on pull requests, so failures block merges before they reach staging. Parallel execution, targeted test tags, and clear failure reporting are all part of this integration.
+  </Step>
+  <Step title="Handle cross-browser and cross-platform coverage">
+    Richard uses device and browser usage analytics to define a realistic test matrix rather than attempting to cover every possible combination. BrowserStack and Firebase Test Lab extend that coverage to real devices without requiring physical hardware. Explicit waits and resilient selectors (such as `data-cy` attributes in Cypress) keep tests stable across environments.
+  </Step>
+  <Step title="Enable BDD for broader team participation">
+    Where teams include product managers or business analysts who need to validate behaviour, Richard introduces BDD using Gherkin syntax with Cucumber. The Given/When/Then format lets non-engineers write and review acceptance criteria in natural language, which improves collaboration and surfaces misaligned expectations earlier in the cycle.
+  </Step>
+  <Step title="Document and hand over">
+    A framework is only as good as its documentation. Richard produces setup guides, troubleshooting references, and annotated code examples so that new team members can onboard without tribal knowledge. The goal is a framework the whole team owns, not one that only its author can operate.
+  </Step>
+</Steps>
+
+## Framework approaches by tool
+
+<Tabs>
+  <Tab title="Cypress">
+    Cypress is Richard's preferred tool for modern web application testing. It runs directly in the browser, offers real-time reloading during development, and produces detailed failure screenshots and videos out of the box.
+
+    A typical Cypress test using the Page Object Model looks like this:
+
+    ```javascript cypress/pages/LoginPage.js
+    class LoginPage {
+      visit() {
+        cy.visit('/login');
+      }
+
+      enterEmail(email) {
+        cy.get('[data-cy="email-input"]').type(email);
+      }
+
+      enterPassword(password) {
+        cy.get('[data-cy="password-input"]').type(password);
+      }
+
+      submit() {
+        cy.get('[data-cy="login-button"]').click();
+      }
+    }
+
+    export default new LoginPage();
+    ```
+
+    ```javascript cypress/e2e/login.cy.js
+    import LoginPage from '../pages/LoginPage';
+
+    describe('Login flow', () => {
+      it('allows a valid user to log in', () => {
+        LoginPage.visit();
+        LoginPage.enterEmail('user@example.com');
+        LoginPage.enterPassword('securepassword');
+        LoginPage.submit();
+
+        cy.url().should('include', '/dashboard');
+      });
+    });
+    ```
+
+    Key practices Richard applies with Cypress:
+    - `data-cy` attributes as selectors — decoupled from styling or structure changes
+    - Explicit waits over `cy.wait()` with hard-coded timeouts
+    - Cypress's built-in retry mechanism for async DOM operations
+    - Environment variables for base URLs and credentials, never hardcoded
+  </Tab>
+  <Tab title="Playwright">
+    Playwright is Richard's choice when cross-browser coverage is a hard requirement. It supports Chromium, Firefox, and WebKit from a single codebase and offers first-class support for multiple contexts, network interception, and parallel test execution.
+
+    ```javascript tests/login.spec.js
+    const { test, expect } = require('@playwright/test');
+
+    test.describe('Login flow', () => {
+      test('valid credentials redirect to dashboard', async ({ page }) => {
+        await page.goto('/login');
+        await page.fill('[data-testid="email"]', 'user@example.com');
+        await page.fill('[data-testid="password"]', 'securepassword');
+        await page.click('[data-testid="login-button"]');
+
+        await expect(page).toHaveURL(/dashboard/);
+      });
+    });
+    ```
+
+    Playwright's `playwright.config.js` makes it straightforward to define a browser matrix:
+
+    ```javascript playwright.config.js
+    const { defineConfig, devices } = require('@playwright/test');
+
+    module.exports = defineConfig({
+      projects: [
+        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+        { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+        { name: 'webkit',   use: { ...devices['Desktop Safari'] } },
+      ],
+    });
+    ```
+  </Tab>
+  <Tab title="k6 (performance)">
+    For non-functional testing, Richard uses k6 to simulate load and measure how the system holds up under realistic traffic conditions. k6 scripts are written in JavaScript, making them accessible to teams already working in that ecosystem.
+
+    ```javascript load-test.js
+    import http from 'k6/http';
+    import { check, sleep } from 'k6';
+
+    export const options = {
+      stages: [
+        { duration: '1m', target: 50 },   // ramp up to 50 users
+        { duration: '3m', target: 50 },   // hold at 50 users
+        { duration: '1m', target: 0 },    // ramp down
+      ],
+      thresholds: {
+        http_req_duration: ['p(95)<500'], // 95th percentile under 500ms
+        http_req_failed:   ['rate<0.01'], // fewer than 1% errors
+      },
+    };
+
+    export default function () {
+      const res = http.get('https://api.example.com/payments');
+
+      check(res, {
+        'status is 200':        (r) => r.status === 200,
+        'response time < 500ms': (r) => r.timings.duration < 500,
+      });
+
+      sleep(1);
+    }
+    ```
+
+    Richard integrates k6 into CI pipelines so performance regressions are caught before they reach production, not after.
+  </Tab>
+</Tabs>
+
+## Containerisation and infrastructure
+
+Richard uses Docker to package test environments into reproducible containers, eliminating "works on my machine" problems when running tests across different developer setups and CI agents. For projects operating at scale, Kubernetes handles orchestration — particularly useful for distributing parallel test runs across multiple nodes.
+
+This infrastructure approach separates environment concerns from test logic, making the framework portable and easier to maintain as the project evolves.
+
+## BDD with Gherkin
+
+Where BDD is adopted, Richard structures acceptance criteria in Gherkin's Given/When/Then format:
+
+```gherkin features/payment.feature
+Feature: Cross-border payment
+
+  Scenario: Successful international transfer
+    Given a user has an account with sufficient balance
+    When they initiate a transfer of 500 USD to a recipient in Kenya
+    Then the transaction is confirmed within 30 seconds
+    And the recipient's account is credited with the equivalent amount
+```
+
+This format is readable by product, development, and QA teams alike — reducing the gap between business requirements and test coverage.
